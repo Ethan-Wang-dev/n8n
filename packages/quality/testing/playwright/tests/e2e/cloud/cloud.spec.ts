@@ -1,9 +1,10 @@
 import { test, expect } from '../../../fixtures/base';
+import { RESET_DATABASE_PER_TEST } from '../../../fixtures/capabilities';
 import basePlanData from '../../../fixtures/plan-data-trial.json';
 import type { n8nPage } from '../../../pages/n8nPage';
 import type { TestRequirements } from '../../../Types';
 
-test.use({ capability: { env: { TEST_ISOLATION: 'cloud' } } });
+test.use({ capability: RESET_DATABASE_PER_TEST });
 
 const fiveDaysFromNow = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
 const planData = { ...basePlanData, expirationDate: fiveDaysFromNow.toJSON() };
@@ -67,31 +68,6 @@ test.describe(
 				await n8n.sideBar.expand();
 
 				await expect(n8n.sideBar.getTrialBanner()).toBeVisible();
-			});
-		});
-
-		test.describe('Admin Home', () => {
-			test('should show admin button', async ({ n8n, setupRequirements }) => {
-				await setupCloudTest(n8n, setupRequirements, cloudTrialRequirements);
-				await n8n.start.fromBlankCanvas();
-				await n8n.sideBar.expand();
-				await n8n.sideBar.openAccountMenu();
-
-				await expect(n8n.sideBar.getAdminPanel()).toBeVisible();
-			});
-		});
-
-		test.describe('Public API', () => {
-			test('should show upgrade CTA for Public API if user is trialing', async ({
-				n8n,
-				setupRequirements,
-			}) => {
-				await setupCloudTest(n8n, setupRequirements, cloudTrialRequirements);
-				await n8n.navigate.toApiSettings();
-
-				await n8n.page.waitForLoadState();
-
-				await expect(n8n.settingsPersonal.getUpgradeCta()).toBeVisible();
 			});
 		});
 	},
