@@ -62,10 +62,6 @@ export class InlineExpressionEditor {
 		return this.page.getByTestId('inline-expression-editor-output');
 	}
 
-	getItemInput(): Locator {
-		return this.page.getByTestId('inline-expression-editor-item-input').locator('input');
-	}
-
 	getItemPrevButton(): Locator {
 		return this.page.getByTestId('inline-expression-editor-item-prev');
 	}
@@ -82,11 +78,6 @@ export class InlineExpressionEditor {
 	async selectNextItem(): Promise<void> {
 		await this.moveMouseAway();
 		await this.getItemNextButton().click();
-	}
-
-	async selectPrevItem(): Promise<void> {
-		await this.moveMouseAway();
-		await this.getItemPrevButton().click();
 	}
 
 	/** Flip the parameter to expression mode via the inline options toggle. */
@@ -115,6 +106,11 @@ export class InlineExpressionEditor {
 		const editor = this.getInput(parameterName);
 		await editor.click();
 		await editor.pressSequentially(text);
+	}
+
+	/** Replaces the text at once. Use `type` when auto-closed brackets are the point. */
+	async fill(text: string, parameterName?: string): Promise<void> {
+		await this.getInput(parameterName).locator('.cm-content').fill(text);
 	}
 
 	/** Open the teleported expression modal for a parameter. */

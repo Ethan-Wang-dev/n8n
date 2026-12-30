@@ -1,10 +1,11 @@
 import { readFileSync } from 'fs';
 
 import { test, expect } from '../../../fixtures/base';
+import { RESET_DATABASE_PER_TEST } from '../../../fixtures/capabilities';
 import type { TestRequirements } from '../../../Types';
 import { resolveFromRoot } from '../../../utils/path-helper';
 
-test.use({ capability: { env: { TEST_ISOLATION: 'template-setup-experiment' } } });
+test.use({ capability: RESET_DATABASE_PER_TEST });
 
 const TEMPLATE_HOSTNAME = 'custom.template.host';
 const TEMPLATE_HOST = `https://${TEMPLATE_HOSTNAME}/api`;
@@ -65,21 +66,15 @@ test.describe(
 			await setupRequirements(createTemplateRequirements());
 		});
 
-		test('Should take users to canvas when importing template', async ({ n8n }) => {
+		test('Should take users to canvas and load the template setup modal when importing template', async ({
+			n8n,
+		}) => {
 			await n8n.navigate.toTemplateCredentialSetup(TEMPLATE_ID);
 			await expect(n8n.canvas.getLoadingMask()).toBeHidden({ timeout: 30000 });
 
 			await expect(n8n.page).toHaveURL(/\/workflow\/.+\?templateId=.+&new=true/);
 			await expect(n8n.canvas.getCanvasNodes()).toHaveCount(3);
 			await expect(n8n.templateCredentialSetup.getCanvasSetupButton()).toBeVisible();
-		});
-
-		test('Loads template setup modal correctly', async ({ n8n }) => {
-			await n8n.navigate.toTemplateCredentialSetup(TEMPLATE_ID);
-			await expect(n8n.canvas.getLoadingMask()).toBeHidden({ timeout: 30000 });
-
-			await expect(n8n.page).toHaveURL(/\/workflow\/.+\?templateId=.+&new=true/);
-			await expect(n8n.canvas.getCanvasNodes()).toHaveCount(3);
 
 			// In the variant experiment, the setup modal auto-opens on mount of
 			// SetupWorkflowCredentialsButton when arriving on the template import route.
