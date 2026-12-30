@@ -32,6 +32,10 @@ const E2E_USE = {
 	extraHTTPHeaders: { 'accept-encoding': 'identity' },
 	// Also covers a server that does not have `HERMETIC_ENV`. The routes of a test still answer first.
 	launchOptions: { args: ['--host-resolver-rules=MAP api.n8n.io ~NOTFOUND'] },
+	// Recording takes about 40% of the CPU time of a run. Use `--trace on` to record each test.
+	trace: 'on-first-retry',
+	video: 'on-first-retry',
+	screenshot: 'only-on-failure',
 } as const;
 
 const e2eContainerUse = (config: N8NConfig) => ({

@@ -43,6 +43,7 @@ The projects that run `tests/e2e` remove the waits that a test does not need:
 
 - CSS transitions and animations are off. UI debounces take 20% of their usual time.
 - The verified community node catalog and the version notifications are off. A spec that needs them sets the environment variable in its `capability`.
+- By default, Playwright records a trace and a video only on the first retry. The `coverage` project keeps both for each failed attempt. Use `--trace on` to record a trace of each test. It does not change the video setting.
 
 Thus an assertion can run before the app is ready. Use assertions that retry:
 
