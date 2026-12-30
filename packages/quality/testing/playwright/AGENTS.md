@@ -23,7 +23,8 @@ Read the [quality](../../AGENTS.md) instructions first. Use the [suite map](READ
 - Start UI journeys with `n8n.start.*`. Keep selectors in page objects.
 - Create test data through API helpers. Use `nanoid()` for unique names. Assert by identity rather than count.
 - Give each test independent state. Use `n8n.start.withUser()` for another browser user and `api.createApiForUser()` for another API user.
-- Configure `test.use()` at file scope. Use `TEST_ISOLATION` for a fresh worker database. Use `@db:reset` only in container projects.
+- Configure `test.use()` at file scope. Do not write an inline `capability` object: each one starts its own container stack. Use the default stack, a named capability, or a [shared constant](docs/ORCHESTRATION.md#share-the-fixture-pool).
+- Use `@db:reset` with `RESET_DATABASE_PER_TEST`, and only in container projects.
 - Set `N8N_USER_FOLDER` to a test-owned directory before importing n8n settings. Remove only paths the test created.
 
 See [test-writing patterns](docs/TESTING_PATTERNS.md) for examples and [accessibility checks](docs/ACCESSIBILITY.md) for axe and landmark tests.

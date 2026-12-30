@@ -4,8 +4,9 @@ import {
 	INSTANCE_OWNER_CREDENTIALS,
 } from '../../../config/test-users';
 import { test, expect } from '../../../fixtures/base';
+import { RESET_DATABASE_PER_TEST } from '../../../fixtures/capabilities';
 
-test.use({ capability: { env: { TEST_ISOLATION: 'projects-move-resources' } } });
+test.use({ capability: RESET_DATABASE_PER_TEST });
 
 test.describe(
 	'Projects - Moving Resources @db:reset',

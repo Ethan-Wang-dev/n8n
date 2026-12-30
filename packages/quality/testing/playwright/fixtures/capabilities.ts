@@ -68,6 +68,28 @@ export const PROXY_WITHOUT_COMMUNITY_PACKAGES = {
 	env: { N8N_COMMUNITY_PACKAGES_ENABLED: 'false' },
 } as const satisfies Partial<N8NConfig>;
 
+// Playwright compares a `capability` object by identity: each inline object starts its own stack.
+// Import one of these constants, so that the specs share a stack.
+
+/** For specs that are `@db:reset` as a whole: each test starts with an empty database. */
+export const RESET_DATABASE_PER_TEST = {
+	env: {
+		TEST_ISOLATION: 'reset-database-per-test',
+		// Experiment cleanup (P-GROX-1813 unpublished workflows reminder)
+		N8N_FEATURE_FLAG_OVERRIDES: '{"160_unpublished_workflows_reminder":"control"}',
+	},
+} as const satisfies Partial<N8NConfig>;
+
+/** For specs that set instance type policies. `prepareTypePolicyInstance` removes them before each test. */
+export const TYPE_AVAILABILITY_POLICIES = {
+	env: { TEST_ISOLATION: 'type-availability-policies' },
+} as const satisfies Partial<N8NConfig>;
+
+/** For specs that must stay off the default stack, but do not affect each other. */
+export const DEDICATED_STACK = {
+	env: { TEST_ISOLATION: 'dedicated-stack' },
+} as const satisfies Partial<N8NConfig>;
+
 export type Capability = keyof typeof CAPABILITIES;
 export type CapabilityOption = Capability | N8NConfig;
 

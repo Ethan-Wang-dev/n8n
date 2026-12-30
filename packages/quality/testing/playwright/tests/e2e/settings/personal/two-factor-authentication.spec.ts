@@ -2,8 +2,9 @@ import { authenticator } from 'otplib';
 
 import { INSTANCE_OWNER_CREDENTIALS } from '../../../../config/test-users';
 import { test, expect } from '../../../../fixtures/base';
+import { RESET_DATABASE_PER_TEST } from '../../../../fixtures/capabilities';
 
-test.use({ capability: { env: { TEST_ISOLATION: 'two-factor-auth' } } });
+test.use({ capability: RESET_DATABASE_PER_TEST });
 
 const TEST_DATA = {
 	NEW_EMAIL: 'newemail@test.com',

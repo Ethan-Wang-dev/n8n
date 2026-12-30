@@ -1,7 +1,8 @@
 import { AGENT_NODE_NAME } from '../../../config/constants';
 import { test, expect } from '../../../fixtures/base';
+import { DEDICATED_STACK } from '../../../fixtures/capabilities';
 
-test.use({ capability: { env: { TEST_ISOLATION: 'mcp-registry' } } });
+test.use({ capability: DEDICATED_STACK });
 
 test.describe(
 	'MCP Registry',

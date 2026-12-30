@@ -311,37 +311,22 @@ For a local stack with one engine container per role:
 `--mains 2 --workers 1` for the topology of the project. For one engine
 container with every role, use `--engine` instead.
 
-### Worker Isolation (Fresh Database)
+### Worker Isolation
 
-Tests that need their own isolated database should use `test.use()` with a unique capability config. This gives the test file its own container with a fresh database:
+Each container run of a worker starts with an empty database. Specs with the same `capability` value share a worker, so they also share that database. Use unique names and assert by identity. Then a spec does not need its own stack.
 
-```typescript
-// my-isolated-tests.spec.ts
-import { test, expect } from '../fixtures/base';
-
-// Unique value breaks worker cache → fresh container with clean DB
-test.use({ capability: { env: { TEST_ISOLATION: 'my-test-name' } } });
-
-test.describe('My isolated tests', () => {
-  test.describe.configure({ mode: 'serial' }); // If tests depend on each other's data
-
-  test('test with clean state', async ({ n8n }) => {
-    // Fresh container with reset database
-  });
-});
-```
-
-**How it works:** The `capability` option is scoped to the worker level. When you pass a unique value via `test.use()`, Playwright creates a new worker with a fresh container. Each container starts with a clean database automatically.
+Each different `capability` value starts one more container stack. Do not write an inline `capability` object: Playwright compares objects by identity, so an inline object always starts its own stack. Import a shared constant. See [Share the fixture pool](docs/ORCHESTRATION.md#share-the-fixture-pool).
 
 ### Per-Test Database Reset (@db:reset)
 
-If tests within the same file need a fresh database before **each test** (not just the file), add `@db:reset` to the describe block. **Note:** This tag is container-only - tests with `@db:reset` won't run in local mode.
+If a test needs an empty database, add `@db:reset` to the describe block and use the shared stack for these specs. **Note:** This tag is container-only. Tests with `@db:reset` do not run in local mode.
 
 ```typescript
 // my-stateful-tests.spec.ts
 import { test, expect } from '../fixtures/base';
+import { RESET_DATABASE_PER_TEST } from '../fixtures/capabilities';
 
-test.use({ capability: { env: { TEST_ISOLATION: 'my-stateful-tests' } } });
+test.use({ capability: RESET_DATABASE_PER_TEST });
 
 test.describe('My stateful tests @db:reset', () => {
   test('test 1', async ({ n8n }) => {
@@ -354,7 +339,7 @@ test.describe('My stateful tests @db:reset', () => {
 });
 ```
 
-**When to use `@db:reset`:** When tests modify shared state that would break subsequent tests (e.g., enabling MFA, creating users, changing settings). Since resetting the database would affect all parallel tests in local mode, these tests are excluded from local runs and only execute in container mode where each worker has its own isolated database.
+**When to use `@db:reset`:** When tests modify shared state that would break subsequent tests (e.g., enabling MFA, creating users, changing settings). Put the tag on the outer describe block, so that every test of the spec resets the database. Since resetting the database would affect all parallel tests in local mode, these tests are excluded from local runs and only execute in container mode where each worker has its own isolated database.
 
 ### Enterprise Features (@licensed)
 Use the `@licensed` tag for tests that require enterprise features which are **only available when the license is present at startup**. This differs from features that can be enabled/disabled at runtime.

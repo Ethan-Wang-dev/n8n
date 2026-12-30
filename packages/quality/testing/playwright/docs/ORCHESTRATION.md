@@ -101,12 +101,34 @@ Metrics auto-correct over time. As grouped tests run, they report actual executi
 ```typescript
 test.use({ capability: 'proxy' });
 
-test.use({
-  capability: {
-	services: ['proxy'],
-	env: { MY_VAR: 'value' },
-  },
-});
+test.use({ capability: RESET_DATABASE_PER_TEST });
+```
+
+### Share the fixture pool
+
+Each fixture pool starts one more container stack. Playwright compares a string by value, but
+an object by identity. An inline `capability` object always starts its own stack, even when
+another spec has an equal object. Two `test.use()` calls in one file also start a new stack.
+
+Do the first step that applies:
+
+1. Use the default stack. Do not set an environment variable to its product default.
+2. Use a named capability, for example `'proxy'`.
+3. Import a shared constant from `fixtures/capabilities.ts` or from a config file of the suite.
+4. Add a shared constant, only when the spec needs another boot-time value or stops a container.
+
+| Constant | Use it for |
+|----------|------------|
+| `RESET_DATABASE_PER_TEST` | Specs with `@db:reset` on all tests |
+| `TYPE_AVAILABILITY_POLICIES` | Specs that set instance type policies |
+| `DEDICATED_STACK` | Specs that must stay off the default stack, but do not affect each other |
+| `PROXY_WITHOUT_COMMUNITY_PACKAGES` | Specs that record or replay proxy traffic |
+
+To count the pools, run this command. It does not need Docker:
+
+```bash
+node scripts/distribute-tests.mjs --matrix 40 --orchestrate --include-metadata 2>/dev/null \
+  | jq '[.[].fixturePools[]] | unique | length'
 ```
 
 ### Available Capabilities
@@ -260,4 +282,4 @@ node scripts/distribute-tests.mjs 14 0
 |---------|----------|
 | Specs not running | Check that the spec matches the Playwright project and `orchestration.specFilter` in `janitor.config.mjs` |
 | Unbalanced shards | Refresh metrics - durations may have drifted |
-| Worker not reused | Reuse the same capability constant for equivalent worker configurations |
+| Worker not reused | Import a shared capability constant. See [Share the fixture pool](#share-the-fixture-pool) |

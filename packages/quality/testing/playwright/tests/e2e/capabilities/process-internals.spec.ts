@@ -5,6 +5,7 @@ import type { N8NProcessUrl } from 'n8n-containers/stack';
 import type { IWorkflowBase } from 'n8n-workflow';
 
 import { test, expect } from '../../../fixtures/base';
+import { DEDICATED_STACK } from '../../../fixtures/capabilities';
 import {
 	collectProcessGarbage,
 	diffProcessInternals,
@@ -13,7 +14,7 @@ import {
 } from '../../../utils/process-internals';
 import { resolveFromRoot } from '../../../utils/path-helper';
 
-test.use({ capability: { env: { TEST_ISOLATION: 'process-internals' } } });
+test.use({ capability: DEDICATED_STACK });
 
 /** Collections each process role must report, whatever the execution mode. */
 const REQUIRED_COLLECTIONS: Record<N8NProcessUrl['role'], string[]> = {

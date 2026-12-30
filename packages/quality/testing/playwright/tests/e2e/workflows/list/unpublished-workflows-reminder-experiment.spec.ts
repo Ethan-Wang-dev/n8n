@@ -1,6 +1,7 @@
 import { nanoid } from 'nanoid';
 
 import { test, expect } from '../../../../fixtures/base';
+import { RESET_DATABASE_PER_TEST } from '../../../../fixtures/capabilities';
 import basePlanData from '../../../../fixtures/plan-data-trial.json';
 import type { n8nPage } from '../../../../pages/n8nPage';
 import type { ApiHelpers } from '../../../../services/api-helper';
@@ -15,13 +16,9 @@ const TRIGGER_NAME = 'Schedule Trigger';
 const IDLE_MS = 2 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// The endpoint answers only users with a server-side flag variant. The local override
-// in each test picks the variant that the editor uses.
-test.use({
-	capability: {
-		env: { N8N_FEATURE_FLAG_OVERRIDES: JSON.stringify({ [EXPERIMENT]: 'control' }) },
-	},
-});
+// The endpoint answers only users with a server-side flag variant, which this stack sets. The
+// local override in each test picks the variant that the editor uses.
+test.use({ capability: RESET_DATABASE_PER_TEST });
 
 /**
  * The reminder is for the owner of a Cloud trial. By default the stored last activity is older
