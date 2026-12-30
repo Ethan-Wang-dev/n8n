@@ -54,6 +54,8 @@ export interface ApiHelpersOptions {
 	 * a project that runs engine v2 routes every workflow to it.
 	 */
 	workflowSettings?: Partial<IWorkflowSettings>;
+	/** Shortens the debounces and CSS motion of each browser context a test opens. */
+	shortUiWaits?: boolean;
 }
 
 export interface LoginResponseData {

@@ -79,6 +79,8 @@ type TestFixtures = EnvironmentTestFixtures & {
 };
 
 type WorkerFixtures = EnvironmentWorkerFixtures & {
+	/** Set by the E2E projects. Off elsewhere, so that performance numbers show the real UI. */
+	shortUiWaits: boolean;
 	apiOptions: ApiHelpersOptions;
 	backendUrl: string;
 	frontendUrl: string;
@@ -104,9 +106,11 @@ export const test = base.extend<
 	...environmentFixtures,
 	seedDatabase: [true, { scope: 'worker', option: true }],
 
+	shortUiWaits: [false, { scope: 'worker', option: true }],
+
 	apiOptions: [
-		async ({ n8nStackConfig }, use) => {
-			await use({ workflowSettings: workflowSettingsFor(n8nStackConfig) });
+		async ({ n8nStackConfig, shortUiWaits }, use) => {
+			await use({ workflowSettings: workflowSettingsFor(n8nStackConfig), shortUiWaits });
 		},
 		{ scope: 'worker', box: true },
 	],
@@ -173,8 +177,6 @@ export const test = base.extend<
 		void canvasRuns;
 		const consoleErrors = watchConsoleErrors(page.context());
 		await setupDefaultInterceptors(page.context(), apiOptions);
-		// 1 keeps normal debounce timing. Lower values speed tests up, but 0 causes races.
-		await page.addInitScript(() => sessionStorage.setItem('N8N_DEBOUNCE_MULTIPLIER', '1'));
 		await page.context().setStorageState(storageStateForEditor(session, backendUrl, frontendUrl));
 		await use(page);
 		await consoleErrors.report(testInfo);

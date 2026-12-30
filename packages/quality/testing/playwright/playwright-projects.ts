@@ -1,6 +1,7 @@
 import type { Project } from '@playwright/test';
 import type { N8NConfig } from 'n8n-containers/stack';
 
+import { HERMETIC_ENV } from './config/hermetic-env';
 import { ALLOW_CONTAINER_ONLY, CONTAINER_ONLY_MODES, LICENSED_TAG } from './fixtures/capabilities';
 import { ENGINE_TAG_PREFIX } from './fixtures/engine-parity';
 import { getBackendUrl, getFrontendUrl } from './utils/url-helper';
@@ -23,6 +24,20 @@ const CONTAINER_CONFIGS: Array<{ name: string; config: N8NConfig }> = [
 		config: { mains: 2, workers: 1 },
 	},
 ];
+
+/** What every project that runs `tests/e2e` uses. Performance projects keep real timing and data. */
+const E2E_USE = {
+	shortUiWaits: true,
+	// Each test starts with an empty browser cache, so n8n would compress the full editor again.
+	extraHTTPHeaders: { 'accept-encoding': 'identity' },
+	// Also covers a server that does not have `HERMETIC_ENV`. The routes of a test still answer first.
+	launchOptions: { args: ['--host-resolver-rules=MAP api.n8n.io ~NOTFOUND'] },
+} as const;
+
+const e2eContainerUse = (config: N8NConfig) => ({
+	...E2E_USE,
+	containerConfig: { ...config, env: { ...HERMETIC_ENV, ...config.env } },
+});
 
 // --- Benchmark profiles ---
 // Each profile represents a real-world n8n deployment configuration.
@@ -208,7 +223,7 @@ export function getProjects(): Project[] {
 			testDir: './tests/e2e',
 			grepInvert: ALLOW_CONTAINER_ONLY ? undefined : CONTAINER_ONLY,
 			fullyParallel: true,
-			use: { baseURL: getFrontendUrl() },
+			use: { baseURL: getFrontendUrl(), ...E2E_USE },
 		});
 		projects.push({
 			name: 'dev-server-smoke',
@@ -227,7 +242,7 @@ export function getProjects(): Project[] {
 					testDir: './tests/e2e',
 					timeout: name === 'sqlite' ? 60000 : 180000, // 60 seconds for sqlite container test, 180 for other modes to allow startup
 					fullyParallel: true,
-					use: { containerConfig: config },
+					use: e2eContainerUse(config),
 				},
 				{
 					name: `${name}:infrastructure`,
@@ -259,15 +274,13 @@ export function getProjects(): Project[] {
 			// Two mains, so the execution channel runs over Redis in multi-main as
 			// it does in production. The worker runs what stays on the legacy
 			// engine: in multi-main the mains send manual runs to workers.
-			use: {
-				containerConfig: {
-					postgres: true,
-					engine: 'container',
-					splitEngineRoles: true,
-					mains: 2,
-					workers: 1,
-				},
-			},
+			use: e2eContainerUse({
+				postgres: true,
+				engine: 'container',
+				splitEngineRoles: true,
+				mains: 2,
+				workers: 1,
+			}),
 		});
 
 		projects.push({
@@ -278,11 +291,11 @@ export function getProjects(): Project[] {
 			timeout: 90_000,
 			fullyParallel: true,
 			use: {
-				containerConfig: {},
+				...e2eContainerUse({}),
 				// workers:1 + V8 collection makes cold boot slow enough to blow the 10s
 				// global; a retry gets a fresh container, so one slow boot burns all 3.
 				navigationTimeout: 30_000,
-				// Capture only on failure (global default is `on`). The shard artifact
+				// Capture only on failure. The shard artifact
 				// is downloaded and aggregated each run, so keep it to coverage data
 				// plus failure diagnostics, not full traces/videos for every test.
 				trace: 'retain-on-failure',
